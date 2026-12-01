@@ -11,7 +11,7 @@ window.__ModuleLoader__.load({
     const NS = 'session-messaging'
     const PANEL_ID = 'session-messaging'
     const PACKAGE_NAME = 'dsh-session-messaging'
-    const FALLBACK_VERSION = '0.3.0'
+    const FALLBACK_VERSION = '0.4.2'
     const NPM_URL = 'https://www.npmjs.com/package/dsh-session-messaging'
     const GITHUB_URL = 'https://github.com/XBXyftx/dsh-session-messaging'
     const BLOG_URL = 'https://xbxyftx.top'

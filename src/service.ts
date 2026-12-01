@@ -84,7 +84,10 @@ export class SessionMessagingService extends Service {
     this.assertTopLevelCaller(caller)
     const callerDirectory = caller.session.header.cwd
     const peers: PeerView[] = []
-    for (const candidate of this.ctx.agents.roots()) {
+    // dsh 0.2.2 renamed the agent-registry query from `roots()` to `list()`;
+    // `list()` returns every live agent in registration order, and the top-level
+    // filter below keeps the peer set identical to the old root-only view.
+    for (const candidate of this.ctx.agents.list()) {
       if (candidate.id === caller.id) continue
       if (!isTopLevelSessionHeader(candidate.session.header)) continue
       if (this.config.sameDirectoryOnly.get() && !sameDirectory(callerDirectory, candidate.session.header.cwd)) {

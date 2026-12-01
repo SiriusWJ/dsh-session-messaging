@@ -4,9 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.2] - 2026-12-01
 
 ### Fixed
+
+- **`session_peers` works again on dsh 0.2.2.** The peer listing called
+  `ctx.agents.roots()`, which dsh removed when it renamed the agent-registry
+  query to `list()`. Every `session_peers` call on 0.2.2 therefore threw
+  `this.ctx.agents.roots is not a function or its return value is not
+  iterable`, and since peers are discovered through that call, the whole peer
+  channel looked dead. The listing now uses `ctx.agents.list()`, which exists
+  in both 0.2.1 and 0.2.2; the top-level filter keeps the peer set identical
+  to the old root-only view.
+- The panel's fallback version was still `0.3.0`, so an install whose bundle
+  row was not reported showed a false "update available" badge.
+
+### Fixed (from PR #3)
 
 - The sidebar panel's "Allow cross-directory messages" checkbox was wired to
   `sameDirectoryOnly` with the opposite meaning: checking it stored
