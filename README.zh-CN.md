@@ -4,7 +4,40 @@
 
 [English](README.md) | **简体中文**
 
+> **本仓库是 fork。** [`SiriusWJ/dsh-session-messaging`](https://github.com/SiriusWJ/dsh-session-messaging) 提供 `0.4.2`，修好了 dsh `0.2.2` 上的一个断裂，而上游 `0.4.1` 仍有该问题。原因与改动见 [本 fork 的改动](#本-fork-的改动)；除特别说明外，下文均为上游原文。
+
 > 状态：早期预览（`0.2.0`），适配 dsh `0.2.1-rc.2`。dsh 插件 API 仍为 pre-stable，上游升级可能带来破坏性变更。
+
+## 本 fork 的改动
+
+### 为什么 fork
+
+上游 `0.4.1` 用 `ctx.agents.roots()` 发现对等会话。dsh `0.2.2` 把这个注册表查询改名为 `ctx.agents.list()`，于是在当前的桌面版上，每次调用 `session_peers` 都会炸：
+
+```text
+Error: this.ctx.agents.roots is not a function or its return value is not iterable
+```
+
+`session_peers` 正是模型寻找目标的唯一入口，所以整条对等通道看起来是死的：`session_reception` 还能用，`session_send` 也还能派发，但没有任何会话能被发现。`engines.dsh`（`>=0.2.1-rc.2 <0.3.0`）依然声称这组版本可用，npm 上的版本又停在 `0.4.1`（发布于 2026-11-05，上游此后没有新提交），没有可升级的版本。
+
+这个 fork 就是让插件在 dsh `0.2.2` 上重新可用的最小改动集。
+
+### `0.4.2` 改了什么
+
+- **对等发现改用 `ctx.agents.list()`**（`src/service.ts`）。`list()` 在 `0.2.1` 和 `0.2.2` 上都存在，紧随其后的顶层会话过滤保证 peer 集合与旧的「仅 root」视图完全一致。这是真正的修复。
+- **合并 PR #3**（[CaFeZn](https://github.com/CaFeZn)）：面板的「允许跨工作目录消息」勾选绑定的是 `sameDirectoryOnly` 的**反值**，勾上反而写入 `true`，把所有跨目录 peer 过滤掉，并让 `session_send` 报 `cross-directory`。现在勾选状态与存储值一致。
+- **面板版本兜底** `0.3.0` → `0.4.2`（`client/client.js`）：读不到 bundle 行时，面板以前会误报「有新版本」。
+- 版本号升到 `0.4.2`，让 fork 安装与 npm `0.4.1` 可区分。
+
+其余一概未动：没有新增 Session 事件类型，没有改 loop，写范围仍然只是建议。
+
+### 验证环境
+
+在 dsh 桌面版 `0.2.2-rc.5`（Windows）实测：`session_peers` 能列出存活 peer，`session_reception` 读写正常，`session_send` 能走到校验与冷恢复分支。仓库自带套件（`npm run typecheck`、10 项协议单测、4 项集成冒烟 `integration` / `directory-policy` / `cold-delivery` / `cold-disabled`）针对锁定版本的开发依赖（dsh `0.2.1-rc.2`）全部通过。
+
+### 跟上游同步
+
+`git fetch origin && git merge origin/main`，然后 `npm run build` 并提交 `lib/`（该目录已入库）。如果上游先合了 PR #3，`client/client.js` 会有两行冲突，取我们这边的写法即可。
 
 ## 为什么需要
 
@@ -77,6 +110,14 @@ macOS 桌面客户端（`0.2.1-rc.2`）真实运行：另一个用户启动的�
 - 插件依赖宿主提供的 `@deepseek-ai/{cordis,schemastery,dsh-agent,dsh-llm,dsh-session,dsh-tools}`；它们以 peerDependencies 声明，由运行中的 dsh 安装解析。
 
 ## 安装
+
+### 从本 fork 安装
+
+```sh
+dsh plugin --profile <profile> add github:SiriusWJ/dsh-session-messaging
+```
+
+仓库包含构建好的 `lib/`，git 安装不需要额外构建。dsh `0.2.2` 请用这个；下面的 npm 包停在 `0.4.1`，仍带 `roots()` 问题。
 
 ### 从 npm 安装（推荐）
 

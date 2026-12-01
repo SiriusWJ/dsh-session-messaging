@@ -8,7 +8,40 @@ Cross-session messaging for [DeepSeek Harness](https://github.com/deepseek-ai/de
 
 **English** | [简体中文](README.zh-CN.md)
 
+> **This repository is a fork.** [`SiriusWJ/dsh-session-messaging`](https://github.com/SiriusWJ/dsh-session-messaging) ships `0.4.2`, which fixes a break on dsh `0.2.2` that upstream `0.4.1` still has. See [Fork changes](#fork-changes); the rest of this README is upstream text unless stated otherwise.
+
 > Status: early preview (`0.2.0`). Targets dsh `0.2.1-rc.2`. dsh plugin APIs are pre-stable, so expect breaking changes on upstream upgrades.
+
+## Fork changes
+
+### Why this fork exists
+
+Upstream `0.4.1` discovers peers with `ctx.agents.roots()`. dsh `0.2.2` renamed that registry query to `ctx.agents.list()`, so on a current desktop build every `session_peers` call dies with:
+
+```text
+Error: this.ctx.agents.roots is not a function or its return value is not iterable
+```
+
+`session_peers` is how a model finds a target, so the whole peer channel looks dead: `session_reception` still works and `session_send` still dispatches, but nothing can discover a peer to address. `engines.dsh` (`>=0.2.1-rc.2 <0.3.0`) still advertises the broken combination, and npm has no release past `0.4.1` (published 2026-11-05, no upstream commits since), so there is no version to upgrade to.
+
+This fork is the smallest set of changes that makes the plugin usable again on dsh `0.2.2`.
+
+### What changed in `0.4.2`
+
+- **Peer discovery uses `ctx.agents.list()`** (`src/service.ts`). `list()` exists in both `0.2.1` and `0.2.2`, and the top-level filter that follows keeps the peer set identical to the old root-only view. This is the actual fix.
+- **PR #3 merged** ([CaFeZn](https://github.com/CaFeZn)): the panel's "Allow cross-directory messages" checkbox was bound to the *inverse* of `sameDirectoryOnly`, so ticking it stored `true`, hid every peer in another working directory and made `session_send` fail with `cross-directory`. The checkbox now reads and writes the matching value.
+- **Panel version fallback** `0.3.0` → `0.4.2` (`client/client.js`): an install whose bundle row the panel could not read used to advertise a phantom update.
+- Version bumped to `0.4.2`, so a fork install is distinguishable from npm `0.4.1`.
+
+Nothing else was touched: no new session event kind, no loop changes, write scopes stay advisory.
+
+### Verified on
+
+Live check on dsh Desktop `0.2.2-rc.5` (Windows): `session_peers` lists the live peers, `session_reception` round-trips, `session_send` reaches its validation and cold-resume paths. The repo's own suite (`npm run typecheck`, 10 protocol unit tests, the 4 integration smokes: `integration`, `directory-policy`, `cold-delivery`, `cold-disabled`) passes against the pinned dev dependencies (dsh `0.2.1-rc.2`).
+
+### Keeping up with upstream
+
+`git fetch origin && git merge origin/main`, then `npm run build` and commit `lib/` (it is checked in). If upstream merges PR #3 first, expect a two-line conflict in `client/client.js` that resolves to the same code.
 
 ## Why
 
@@ -81,6 +114,14 @@ The envelope always states that the message comes from another session, not the 
 - The plugin needs the host's copies of `@deepseek-ai/{cordis,schemastery,dsh-agent,dsh-llm,dsh-session,dsh-tools}`. They are declared as peer dependencies and resolved from the running dsh installation.
 
 ## Install
+
+### From this fork
+
+```sh
+dsh plugin --profile <profile> add github:SiriusWJ/dsh-session-messaging
+```
+
+The repository ships the built `lib/`, so a git install does not run a build. Use this on dsh `0.2.2`; the npm package below stops at upstream `0.4.1` and still carries the `roots()` break.
 
 ### From npm (recommended)
 
