@@ -22,7 +22,7 @@ Upstream `0.4.1` discovers peers with `ctx.agents.roots()`. dsh `0.2.2` renamed 
 Error: this.ctx.agents.roots is not a function or its return value is not iterable
 ```
 
-`session_peers` is how a model finds a target, so the whole peer channel looks dead: `session_reception` still works and `session_send` still dispatches, but nothing can discover a peer to address. `engines.dsh` (`>=0.2.1-rc.2 <0.3.0`) still advertises the broken combination, and npm has no release past `0.4.1` (published 2026-11-05, no upstream commits since), so there is no version to upgrade to.
+`session_peers` is how a model finds a target, so the whole peer channel looks dead: `session_reception` still works and `session_send` still dispatches, but nothing can discover a peer to address. `engines.dsh` (`>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0`) still advertises the broken combination, and npm has no release past `0.4.1` (published 2026-11-05, no upstream commits since), so there is no version to upgrade to.
 
 This fork is the smallest set of changes that makes the plugin usable again on dsh `0.2.2`.
 
@@ -243,7 +243,7 @@ npm run test:model-e2e     # scripted model: A calls session_send, B sees it and
 
 ## Compatibility
 
-- dsh `0.2.1-rc.2`; the bundle declares `engines.dsh = ">=0.2.1-rc.2 <0.3.0"`.
+- dsh `0.2.1-rc.2` through `0.3.0-rc.1`; the bundle declares `engines.dsh = ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0"`.
 - Uses documented extension points only: `ctx.tools.register`, `ctx.agents`, `ctx.sessions`, `MessageSourceMap`.
 - Does not modify `agent-loop` and does not add `SessionEventMap` members.
 

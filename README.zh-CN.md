@@ -18,7 +18,7 @@
 Error: this.ctx.agents.roots is not a function or its return value is not iterable
 ```
 
-`session_peers` 正是模型寻找目标的唯一入口，所以整条对等通道看起来是死的：`session_reception` 还能用，`session_send` 也还能派发，但没有任何会话能被发现。`engines.dsh`（`>=0.2.1-rc.2 <0.3.0`）依然声称这组版本可用，npm 上的版本又停在 `0.4.1`（发布于 2026-11-05，上游此后没有新提交），没有可升级的版本。
+`session_peers` 正是模型寻找目标的唯一入口，所以整条对等通道看起来是死的：`session_reception` 还能用，`session_send` 也还能派发，但没有任何会话能被发现。`engines.dsh`（`>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0`）依然声称这组版本可用，npm 上的版本又停在 `0.4.1`（发布于 2026-11-05，上游此后没有新提交），没有可升级的版本。
 
 这个 fork 就是让插件在 dsh `0.2.2` 上重新可用的最小改动集。
 
@@ -221,7 +221,7 @@ npm run test:model-e2e     # 脚本化模型：A 发消息，B 收到并回复
 
 ## 兼容性
 
-- 适配 dsh `0.2.1-rc.2`，`engines.dsh = ">=0.2.1-rc.2 <0.3.0"`。
+- 适配 dsh `0.2.1-rc.2` 至 `0.3.0-rc.1`，`engines.dsh = ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0"`。
 - 只使用文档化扩展点：`ctx.tools.register`、`ctx.agents`、`ctx.sessions`、`MessageSourceMap`。
 - 不修改 `agent-loop`，不新增 `SessionEventMap`。
 

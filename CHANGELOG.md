@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.3] - 2026-12-13
+
+### Changed
+
+- **dsh 0.3.0-rc.1 compatibility.** `engines.dsh` now admits
+  `>=0.3.0-rc.1 <0.4.0-0` next to the 0.2.x range, so the 0.3 release
+  candidates are no longer refused. The `@deepseek-ai/dsh-*` peer ranges also
+  accept `^0.3.0-rc.1`, which keeps `pnpm` peer resolution quiet on a 0.3 host.
+
 ## [0.4.2] - 2026-12-01
 
 ### Fixed
