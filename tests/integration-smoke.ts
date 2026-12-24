@@ -58,11 +58,11 @@ try {
   // A real sidebar fork: durable seed lineage (`parentSession` + `isSeeded`)
   // without any subagent marker. The user launched it, so it stays a peer in
   // both directions — this is the regression the fork predicate caused.
-  const forkHandle = await ctx.agents.create({
-    sessionId: SessionId('session-fork'),
-    seed: sender.session.snapshotEvents(),
-    inheritedEventCount: SessionLogOffset(sender.session.snapshotEvents().length),
-    meta: { cwd: CWD, parentSession: sender.id, isSeeded: true },
+  const seed = sender.session.snapshotEvents()
+  const forkData = await ctx.sessionData.create(SessionId('session-fork'), {
+    cwd: CWD, parentSession: sender.id, isSeeded: true,
+  }, { seed, inheritedEventCount: SessionLogOffset(seed.length) })
+  const forkHandle = await ctx.agents.createFromData(forkData, {
     agentOptions: { provider: 'test', model: 'test' },
   })
   const fork = forkHandle.agent
@@ -76,7 +76,7 @@ try {
 
 
   // The tools are registered through the real registry.
-  const names = ctx.tools.schemas().map(schema => schema.name)
+  const names = ctx.tools.getAll(sender).map(tool => tool.name)
   for (const expected of ['session_peers', 'session_send', 'session_reception']) {
     assert.equal(names.includes(expected), true, `missing tool ${expected}`)
   }
@@ -86,17 +86,22 @@ try {
 
   // Send through the real model-facing tool pipeline.
   const controller = new AbortController()
-  const sent = await ctx.tools.execute({
-    callId: ToolCallId('call-1'),
-    name: 'session_send',
-    arguments: {
-      targetSessionId: 'session-b',
-      message: 'I am editing src/ui.ts; please avoid it.',
-      writeScopes: ['src/ui.ts'],
-    },
+  const batch = await ctx.tools.execute({
+    calls: [{
+      type: 'tool-call',
+      id: ToolCallId('call-1'),
+      name: 'session_send',
+      arguments: JSON.stringify({
+        targetSessionId: 'session-b',
+        message: 'I am editing src/ui.ts; please avoid it.',
+        writeScopes: ['src/ui.ts'],
+      }),
+    }],
     agent: sender,
     signal: controller.signal,
   })
+  const sent = batch.results[0]?.result
+  assert.ok(sent)
   if (sent.isError) {
     console.error('SEND-ERROR:', JSON.stringify(sent.error), JSON.stringify(sent.content))
   }

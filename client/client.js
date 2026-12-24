@@ -11,7 +11,7 @@ window.__ModuleLoader__.load({
     const NS = 'session-messaging'
     const PANEL_ID = 'session-messaging'
     const PACKAGE_NAME = 'dsh-session-messaging'
-    const FALLBACK_VERSION = '0.4.2'
+    const FALLBACK_VERSION = '0.4.4'
     const NPM_URL = 'https://www.npmjs.com/package/dsh-session-messaging'
     const GITHUB_URL = 'https://github.com/XBXyftx/dsh-session-messaging'
     const BLOG_URL = 'https://xbxyftx.top'
@@ -215,19 +215,25 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'configForms', 'remote', 'remote.pluginManager'],
+      inject: ['slots', 'locale', 'configForms', 'remote'],
       apply(ctx) {
         const t = ctx.locale.bind(NS)
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-session-messaging: locale')
         const form = ctx.configForms.get(PANEL_ID)
 
-        const currentVersion = () => ctx.remote.pluginManager.listBundles()
-          .then(rows => {
-            const rowsArray = Array.isArray(rows) ? rows : []
-            const own = rowsArray.find(row => row && row.name === PACKAGE_NAME)
+        const currentVersion = async () => {
+          try {
+            // The manager is optional. Pre-0.4 clients use the dotted service key.
+            const manager = ctx.get('remote:pluginManager') ?? ctx.get('remote.pluginManager')
+            if (!manager) return FALLBACK_VERSION
+            const result = await manager.listBundles({})
+            const rows = result?.ok ? result.value : result
+            const own = Array.isArray(rows) && rows.find(row => row && row.name === PACKAGE_NAME)
             return own && typeof own.version === 'string' ? own.version : FALLBACK_VERSION
-          })
-          .catch(() => FALLBACK_VERSION)
+          } catch {
+            return FALLBACK_VERSION
+          }
+        }
 
         ctx.slots.inject('main', () => ctx.slots.register({
           name: 'main', key: PANEL_ID, locale: NS,

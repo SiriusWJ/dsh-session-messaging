@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.4] - 2026-12-25
+
+### Changed
+
+- Add `^0.4.0-alpha.1` to the dsh engine and peer ranges without dropping 0.2 or 0.3 support. Run the test suite against the 0.4.0-alpha.1 testkit, using Session data for seeded agents and the batch tool API.
+- Read the installed version from the plugin manager's `{ ok, value }` response or a legacy array. The panel falls back to `0.4.4` if the manager is unavailable.
+
 ## [0.4.3] - 2026-12-13
 
 ### Changed

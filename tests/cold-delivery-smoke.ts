@@ -11,7 +11,7 @@ import { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { UserMessage } from '@deepseek-ai/dsh-llm'
 import { SessionId } from '@deepseek-ai/dsh-session'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
 import SessionMessagingService from '../src/service.ts'
 import * as Tools from '../src/tools.ts'
 
@@ -34,10 +34,8 @@ async function run(allowColdDelivery: boolean): Promise<void> {
 
     const harness = await mountAgentLoopTestHarness(ctx)
     const sender = await harness.create(SessionId('cold-sender'), { provider: 'test', model: 'test' }, { cwd: CWD })
-    // A persisted session with no live Agent: sessions.create registers only
-    // the Session; the fake controller supplies the resumed Agent that must
-    // receive the relayed message.
-    const coldSession = ctx.sessions.create(SessionId('cold-target'), { meta: { cwd: CWD } })
+    // Publish only the Session in memory. The fake controller supplies its Agent.
+    const coldSession = await createLiveSession(ctx, { id: SessionId('cold-target'), meta: { cwd: CWD } })
     const delivered: UserMessage[] = []
     const coldAgent = {
       id: coldSession.id,

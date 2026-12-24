@@ -4,9 +4,7 @@
 
 [English](README.md) | **简体中文**
 
-> **本仓库是 fork。** [`SiriusWJ/dsh-session-messaging`](https://github.com/SiriusWJ/dsh-session-messaging) 提供 `0.4.2`，修好了 dsh `0.2.2` 上的一个断裂，而上游 `0.4.1` 仍有该问题。原因与改动见 [本 fork 的改动](#本-fork-的改动)；除特别说明外，下文均为上游原文。
-
-> 状态：早期预览（`0.2.0`），适配 dsh `0.2.1-rc.2`。dsh 插件 API 仍为 pre-stable，上游升级可能带来破坏性变更。
+> **本仓库是 fork。** [`SiriusWJ/dsh-session-messaging`](https://github.com/SiriusWJ/dsh-session-messaging) `0.4.4` 新增对 dsh `0.4.0-alpha.1` 的支持，保留原有[兼容范围](#兼容性)。需要这些改动请[从本 fork 安装](#从本-fork-安装)。
 
 ## 本 fork 的改动
 
@@ -18,9 +16,7 @@
 Error: this.ctx.agents.roots is not a function or its return value is not iterable
 ```
 
-`session_peers` 正是模型寻找目标的唯一入口，所以整条对等通道看起来是死的：`session_reception` 还能用，`session_send` 也还能派发，但没有任何会话能被发现。`engines.dsh`（`>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0`）依然声称这组版本可用，npm 上的版本又停在 `0.4.1`（发布于 2026-11-05，上游此后没有新提交），没有可升级的版本。
-
-这个 fork 就是让插件在 dsh `0.2.2` 上重新可用的最小改动集。
+缺少 `session_peers` 时，即使 `session_send` 可用，模型也无法发现目标会话。
 
 ### `0.4.2` 改了什么
 
@@ -33,7 +29,7 @@ Error: this.ctx.agents.roots is not a function or its return value is not iterab
 
 ### 验证环境
 
-在 dsh 桌面版 `0.2.2-rc.5`（Windows）实测：`session_peers` 能列出存活 peer，`session_reception` 读写正常，`session_send` 能走到校验与冷恢复分支。仓库自带套件（`npm run typecheck`、10 项协议单测、4 项集成冒烟 `integration` / `directory-policy` / `cold-delivery` / `cold-disabled`）针对锁定版本的开发依赖（dsh `0.2.1-rc.2`）全部通过。
+`0.4.4` 的测试使用 dsh `0.4.0-alpha.1`、内存会话和脚本化模型，覆盖会话发现、目录限制、冷恢复投递及拒绝场景，不调用真实模型或用户会话。
 
 ### 跟上游同步
 
@@ -105,7 +101,7 @@ macOS 桌面客户端（`0.2.1-rc.2`）真实运行：另一个用户启动的�
 
 ## 要求
 
-- DeepSeek Harness `0.2.1-rc.2`（桌面应用或源码）。
+- DeepSeek Harness（桌面应用或源码，版本见[兼容性](#兼容性)）。
 - Node.js `>= 22.19.0`。
 - 插件依赖宿主提供的 `@deepseek-ai/{cordis,schemastery,dsh-agent,dsh-llm,dsh-session,dsh-tools}`；它们以 peerDependencies 声明，由运行中的 dsh 安装解析。
 
@@ -117,15 +113,15 @@ macOS 桌面客户端（`0.2.1-rc.2`）真实运行：另一个用户启动的�
 dsh plugin --profile <profile> add github:SiriusWJ/dsh-session-messaging
 ```
 
-仓库包含构建好的 `lib/`，git 安装不需要额外构建。dsh `0.2.2` 请用这个；下面的 npm 包停在 `0.4.1`，仍带 `roots()` 问题。
+仓库包含构建好的 `lib/`，git 安装不需要额外构建。
 
-### 从 npm 安装（推荐）
+### 从 npm 安装（上游版）
 
 ```sh
 dsh plugin --profile <profile> add dsh-session-messaging
 ```
 
-包已发布为 [`dsh-session-messaging`](https://www.npmjs.com/package/dsh-session-messaging)（最新 `0.4.0`）。库用法：`npm install dsh-session-messaging`。
+上游包名为 [`dsh-session-messaging`](https://www.npmjs.com/package/dsh-session-messaging)。库用法：`npm install dsh-session-messaging`。
 
 ### 从 GitHub 安装
 
@@ -221,7 +217,7 @@ npm run test:model-e2e     # 脚本化模型：A 发消息，B 收到并回复
 
 ## 兼容性
 
-- 适配 dsh `0.2.1-rc.2` 至 `0.3.0-rc.1`，`engines.dsh = ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0"`。
+- `engines.dsh = ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0 || ^0.4.0-alpha.1"`。
 - 只使用文档化扩展点：`ctx.tools.register`、`ctx.agents`、`ctx.sessions`、`MessageSourceMap`。
 - 不修改 `agent-loop`，不新增 `SessionEventMap`。
 
